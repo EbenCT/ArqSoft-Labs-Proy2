@@ -1,34 +1,34 @@
 <?php
 
-require_once __DIR__ . '/ControladorBase.php';
+require_once __DIR__ . '/ProcessDelete.php';
+require_once __DIR__ . '/ProcessDeleteLaboratorio.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/laboratorio/VLaboratorio.php';
 
 /**
- * Controlador CLaboratorio — Usa Patrón Template Method
+ * Controlador CLaboratorio — Usa Patrón Template Method (por composición)
  * 
  * Patrón de diseño: TEMPLATE METHOD
- * Rol: Clase Concreta (Concrete Class)
+ * Relación: Asociación (TIENE UN ProcessDelete como atributo tipado)
  * 
- * Extiende ControladorBase y hereda el método eliminar() (template method).
- * Implementa los 3 pasos abstractos: eliminarDelModelo, obtenerListaActualizada
- * y renderizarDespuesEliminar.
- * 
- * Los métodos index(), guardar(), editar() y actualizar() NO son parte del patrón
- * y se mantienen sin cambios.
+ * El controlador NO hereda de ninguna clase abstracta. En su lugar,
+ * posee un atributo $processDelete de tipo ProcessDelete que se instancia
+ * con la clase concreta ProcessDeleteLaboratorio.
+ * El método eliminar() delega la eliminación al processDelete y luego
+ * refresca la vista con la lista actualizada.
  */
-class CLaboratorio extends ControladorBase
+class CLaboratorio
 {
   private MLaboratorio $modelo;
   private VLaboratorio $vista;
+  private ProcessDelete $processDelete;
 
   public function __construct()
   {
     $this->modelo = new MLaboratorio();
     $this->vista = new VLaboratorio();
+    $this->processDelete = new ProcessDeleteLaboratorio();
   }
-
-  // ── MÉTODOS NO AFECTADOS POR EL PATRÓN ───────────────────────
 
   public function index()
   {
@@ -73,23 +73,15 @@ class CLaboratorio extends ControladorBase
     $this->vista->actualizar($laboratorios);
   }
 
-  // ── IMPLEMENTACIÓN DE PASOS ABSTRACTOS (Template Method) ─────
-  // El método eliminar() se HEREDA de ControladorBase.
-  // Aquí solo se implementan los pasos concretos.
+  // ── MÉTODO QUE USA EL TEMPLATE METHOD (por composición) ───────
 
-  protected function eliminarDelModelo(int $id): void
+  public function eliminar()
   {
-    $this->modelo->eliminarLaboratorio($id);
-  }
-
-  protected function obtenerListaActualizada(): array
-  {
-    return $this->modelo->obtenerLaboratorios();
-  }
-
-  protected function renderizarDespuesEliminar(array $lista): void
-  {
-    $this->vista->actualizar($lista);
+    $id = (int) $_GET['id'];
+    // Delegar la eliminación al ProcessDelete (template method)
+    $this->processDelete->generateProcessDelete($id);
+    // Refrescar la vista con la lista actualizada
+    $laboratorios = $this->modelo->obtenerLaboratorios();
+    $this->vista->actualizar($laboratorios);
   }
 }
-

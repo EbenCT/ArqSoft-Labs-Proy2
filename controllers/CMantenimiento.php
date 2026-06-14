@@ -1,35 +1,37 @@
 <?php
 
-require_once __DIR__ . '/ControladorBase.php';
+require_once __DIR__ . '/ProcessDelete.php';
+require_once __DIR__ . '/ProcessDeleteMantenimiento.php';
 require_once __DIR__ . '/../models/MMantenimiento.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/mantenimiento/VMantenimiento.php';
 
 /**
- * Controlador CMantenimiento — Usa Patrón Template Method
+ * Controlador CMantenimiento — Usa Patrón Template Method (por composición)
  * 
  * Patrón de diseño: TEMPLATE METHOD
- * Rol: Clase Concreta (Concrete Class)
+ * Relación: Asociación (TIENE UN ProcessDelete como atributo tipado)
  * 
- * Extiende ControladorBase y hereda el método eliminar() (template method).
- * Implementa los 3 pasos abstractos con la particularidad de que
- * renderizarDespuesEliminar() necesita también obtener la lista de laboratorios,
- * demostrando cómo cada subclase concreta adapta los pasos a su contexto.
+ * El controlador NO hereda de ninguna clase abstracta. En su lugar,
+ * posee un atributo $processDelete de tipo ProcessDelete que se instancia
+ * con la clase concreta ProcessDeleteMantenimiento.
+ * El método eliminar() delega la eliminación al processDelete y luego
+ * refresca la vista con la lista actualizada.
  */
-class CMantenimiento extends ControladorBase
+class CMantenimiento
 {
   private MMantenimiento $modelo;
   private MLaboratorio $modeloLab;
   private VMantenimiento $vista;
+  private ProcessDelete $processDelete;
 
   public function __construct()
   {
     $this->modelo = new MMantenimiento();
     $this->modeloLab = new MLaboratorio();
     $this->vista = new VMantenimiento();
+    $this->processDelete = new ProcessDeleteMantenimiento();
   }
-
-  // ── MÉTODOS NO AFECTADOS POR EL PATRÓN ───────────────────────
 
   public function index()
   {
@@ -78,30 +80,16 @@ class CMantenimiento extends ControladorBase
     $this->vista->actualizar($mantenimientos, $laboratorios);
   }
 
-  // ── IMPLEMENTACIÓN DE PASOS ABSTRACTOS (Template Method) ─────
-  // El método eliminar() se HEREDA de ControladorBase.
-  // Aquí solo se implementan los pasos concretos.
+  // ── MÉTODO QUE USA EL TEMPLATE METHOD (por composición) ───────
 
-  protected function eliminarDelModelo(int $id): void
+  public function eliminar()
   {
-    $this->modelo->eliminarMantenimiento($id);
-  }
-
-  protected function obtenerListaActualizada(): array
-  {
-    return $this->modelo->obtenerMantenimientos();
-  }
-
-  /**
-   * Diferencia concreta vs CLaboratorio:
-   * Mantenimiento necesita TAMBIÉN la lista de laboratorios para
-   * renderizar su vista. Esto demuestra cómo el Template Method
-   * permite que cada subclase adapte el paso a su necesidad.
-   */
-  protected function renderizarDespuesEliminar(array $lista): void
-  {
+    $id = (int) $_GET['id'];
+    // Delegar la eliminación al ProcessDelete (template method)
+    $this->processDelete->generateProcessDelete($id);
+    // Refrescar la vista con la lista actualizada
+    $mantenimientos = $this->modelo->obtenerMantenimientos();
     $laboratorios = $this->modeloLab->obtenerLaboratorios();
-    $this->vista->actualizar($lista, $laboratorios);
+    $this->vista->actualizar($mantenimientos, $laboratorios);
   }
 }
-
