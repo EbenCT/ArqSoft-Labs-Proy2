@@ -3,15 +3,6 @@
 require_once __DIR__ . '/ProcessDelete.php';
 require_once __DIR__ . '/../models/MMantenimiento.php';
 
-/**
- * Clase ProcessDeleteMantenimiento — Patrón Template Method
- * 
- * Patrón de diseño: TEMPLATE METHOD
- * Rol: Clase Concreta (Concrete Class)
- * 
- * Implementa los pasos abstractos de ProcessDelete
- * para eliminar registros de la tabla Mantenimiento.
- */
 class ProcessDeleteMantenimiento extends ProcessDelete
 {
   private MMantenimiento $modelo;

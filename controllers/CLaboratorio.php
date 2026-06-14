@@ -5,18 +5,6 @@ require_once __DIR__ . '/ProcessDeleteLaboratorio.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/laboratorio/VLaboratorio.php';
 
-/**
- * Controlador CLaboratorio — Usa Patrón Template Method (por composición)
- * 
- * Patrón de diseño: TEMPLATE METHOD
- * Relación: Asociación (TIENE UN ProcessDelete como atributo tipado)
- * 
- * El controlador NO hereda de ninguna clase abstracta. En su lugar,
- * posee un atributo $processDelete de tipo ProcessDelete que se instancia
- * con la clase concreta ProcessDeleteLaboratorio.
- * El método eliminar() delega la eliminación al processDelete y luego
- * refresca la vista con la lista actualizada.
- */
 class CLaboratorio
 {
   private MLaboratorio $modelo;
@@ -72,8 +60,6 @@ class CLaboratorio
     $laboratorios = $this->modelo->obtenerLaboratorios();
     $this->vista->actualizar($laboratorios);
   }
-
-  // ── MÉTODO QUE USA EL TEMPLATE METHOD (por composición) ───────
 
   public function eliminar()
   {

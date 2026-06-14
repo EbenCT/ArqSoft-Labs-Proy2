@@ -6,13 +6,6 @@ require_once __DIR__ . '/../models/MDocente.php';
 require_once __DIR__ . '/../models/MTipoReserva.php';
 require_once __DIR__ . '/../views/reserva/VReserva.php';
 
-/**
- * Controlador CReserva — Usa Patrón Proxy
- * 
- * El atributo $modelo es de tipo IReserva (interfaz).
- * Se instancia como MReservaProxy, que valida los datos
- * en guardarReserva() antes de delegarlos al modelo real.
- */
 class CReserva
 {
   private IReserva $modelo;

@@ -3,16 +3,6 @@
 require_once __DIR__ . '/IReserva.php';
 require_once __DIR__ . '/MReserva.php';
 
-/**
- * Clase MReservaProxy — Patrón Proxy
- * 
- * Patrón de diseño: PROXY
- * Rol: Proxy
- * 
- * Intercepta la llamada a guardarReserva() para validar
- * los datos entrantes ANTES de que lleguen al objeto real (MReserva).
- * Los demás métodos se delegan directamente sin lógica adicional.
- */
 class MReservaProxy implements IReserva
 {
   private MReserva $modeloReal;
@@ -22,21 +12,6 @@ class MReservaProxy implements IReserva
     $this->modeloReal = new MReserva();
   }
 
-  // ── MÉTODO CON PROXY (validación de datos entrantes) ──────────
-
-  /**
-   * guardarReserva — Método interceptado por el Proxy
-   * 
-   * Antes de delegar al objeto real, valida:
-   * 1. Que la fecha no esté vacía
-   * 2. Que las horas de inicio y fin no estén vacías
-   * 3. Que hora_fin sea mayor que hora_inicio
-   * 4. Que los IDs foráneos sean enteros positivos
-   * 5. Que el motivo no exceda 200 caracteres
-   * 
-   * Si alguna validación falla, lanza InvalidArgumentException
-   * sin ejecutar la operación en la base de datos.
-   */
   public function guardarReserva(array $datos): void
   {
     // Validación 1: Fecha obligatoria
@@ -73,8 +48,6 @@ class MReservaProxy implements IReserva
     // Todas las validaciones pasaron → delegar al objeto real
     $this->modeloReal->guardarReserva($datos);
   }
-
-  // ── MÉTODOS SIN LÓGICA PROXY (delegación directa) ────────────
 
   public function obtenerReservas(): array
   {

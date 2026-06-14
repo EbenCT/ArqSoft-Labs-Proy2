@@ -6,18 +6,6 @@ require_once __DIR__ . '/../models/MMantenimiento.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/mantenimiento/VMantenimiento.php';
 
-/**
- * Controlador CMantenimiento — Usa Patrón Template Method (por composición)
- * 
- * Patrón de diseño: TEMPLATE METHOD
- * Relación: Asociación (TIENE UN ProcessDelete como atributo tipado)
- * 
- * El controlador NO hereda de ninguna clase abstracta. En su lugar,
- * posee un atributo $processDelete de tipo ProcessDelete que se instancia
- * con la clase concreta ProcessDeleteMantenimiento.
- * El método eliminar() delega la eliminación al processDelete y luego
- * refresca la vista con la lista actualizada.
- */
 class CMantenimiento
 {
   private MMantenimiento $modelo;
@@ -79,8 +67,6 @@ class CMantenimiento
     $laboratorios = $this->modeloLab->obtenerLaboratorios();
     $this->vista->actualizar($mantenimientos, $laboratorios);
   }
-
-  // ── MÉTODO QUE USA EL TEMPLATE METHOD (por composición) ───────
 
   public function eliminar()
   {

@@ -1,14 +1,5 @@
 <?php
 
-/**
- * Interfaz IReserva — Patrón Proxy (Sujeto)
- * 
- * Define el contrato común entre el objeto real (MReserva)
- * y el proxy (MReservaProxy).
- * 
- * Patrón de diseño: PROXY
- * Rol: Subject (Sujeto)
- */
 interface IReserva
 {
   public function obtenerReservas(): array;
