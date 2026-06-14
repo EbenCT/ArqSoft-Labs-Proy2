@@ -1,10 +1,22 @@
 <?php
 
+require_once __DIR__ . '/ControladorBase.php';
 require_once __DIR__ . '/../models/MMantenimiento.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/mantenimiento/VMantenimiento.php';
 
-class CMantenimiento
+/**
+ * Controlador CMantenimiento — Usa Patrón Template Method
+ * 
+ * Patrón de diseño: TEMPLATE METHOD
+ * Rol: Clase Concreta (Concrete Class)
+ * 
+ * Extiende ControladorBase y hereda el método eliminar() (template method).
+ * Implementa los 3 pasos abstractos con la particularidad de que
+ * renderizarDespuesEliminar() necesita también obtener la lista de laboratorios,
+ * demostrando cómo cada subclase concreta adapta los pasos a su contexto.
+ */
+class CMantenimiento extends ControladorBase
 {
   private MMantenimiento $modelo;
   private MLaboratorio $modeloLab;
@@ -16,6 +28,8 @@ class CMantenimiento
     $this->modeloLab = new MLaboratorio();
     $this->vista = new VMantenimiento();
   }
+
+  // ── MÉTODOS NO AFECTADOS POR EL PATRÓN ───────────────────────
 
   public function index()
   {
@@ -64,12 +78,30 @@ class CMantenimiento
     $this->vista->actualizar($mantenimientos, $laboratorios);
   }
 
-  public function eliminar()
+  // ── IMPLEMENTACIÓN DE PASOS ABSTRACTOS (Template Method) ─────
+  // El método eliminar() se HEREDA de ControladorBase.
+  // Aquí solo se implementan los pasos concretos.
+
+  protected function eliminarDelModelo(int $id): void
   {
-    $id = (int) $_GET['id'];
     $this->modelo->eliminarMantenimiento($id);
-    $mantenimientos = $this->modelo->obtenerMantenimientos();
+  }
+
+  protected function obtenerListaActualizada(): array
+  {
+    return $this->modelo->obtenerMantenimientos();
+  }
+
+  /**
+   * Diferencia concreta vs CLaboratorio:
+   * Mantenimiento necesita TAMBIÉN la lista de laboratorios para
+   * renderizar su vista. Esto demuestra cómo el Template Method
+   * permite que cada subclase adapte el paso a su necesidad.
+   */
+  protected function renderizarDespuesEliminar(array $lista): void
+  {
     $laboratorios = $this->modeloLab->obtenerLaboratorios();
-    $this->vista->actualizar($mantenimientos, $laboratorios);
+    $this->vista->actualizar($lista, $laboratorios);
   }
 }
+

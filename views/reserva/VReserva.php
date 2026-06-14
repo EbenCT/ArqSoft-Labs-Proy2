@@ -2,10 +2,12 @@
 
 class VReserva
 {
-  public function actualizar(array $reservas, array $laboratorios, array $docentes, array $tiposReserva, $reservaEditar = null)
+  public function actualizar(array $reservas, array $laboratorios, array $docentes, array $tiposReserva, $reservaEditar = null, $error = null)
   {
     $tbody = $this->renderizarTabla($reservas);
     $formulario = $reservaEditar ? $this->renderizarFormularioEditar($reservaEditar, $laboratorios, $docentes, $tiposReserva) : $this->renderizarFormularioCrear($laboratorios, $docentes, $tiposReserva);
+    // Si hay error de validación del Proxy, generar HTML de error
+    $mensajeError = $error ? '<div class="error-proxy" style="background:#fee;border:1px solid #c00;color:#c00;padding:10px;margin-bottom:15px;border-radius:5px;font-weight:bold;">⚠️ ' . htmlspecialchars($error) . '</div>' : '';
     include __DIR__ . '/index.php';
   }
 

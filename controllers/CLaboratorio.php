@@ -1,9 +1,23 @@
 <?php
 
+require_once __DIR__ . '/ControladorBase.php';
 require_once __DIR__ . '/../models/MLaboratorio.php';
 require_once __DIR__ . '/../views/laboratorio/VLaboratorio.php';
 
-class CLaboratorio
+/**
+ * Controlador CLaboratorio — Usa Patrón Template Method
+ * 
+ * Patrón de diseño: TEMPLATE METHOD
+ * Rol: Clase Concreta (Concrete Class)
+ * 
+ * Extiende ControladorBase y hereda el método eliminar() (template method).
+ * Implementa los 3 pasos abstractos: eliminarDelModelo, obtenerListaActualizada
+ * y renderizarDespuesEliminar.
+ * 
+ * Los métodos index(), guardar(), editar() y actualizar() NO son parte del patrón
+ * y se mantienen sin cambios.
+ */
+class CLaboratorio extends ControladorBase
 {
   private MLaboratorio $modelo;
   private VLaboratorio $vista;
@@ -13,6 +27,8 @@ class CLaboratorio
     $this->modelo = new MLaboratorio();
     $this->vista = new VLaboratorio();
   }
+
+  // ── MÉTODOS NO AFECTADOS POR EL PATRÓN ───────────────────────
 
   public function index()
   {
@@ -57,11 +73,23 @@ class CLaboratorio
     $this->vista->actualizar($laboratorios);
   }
 
-  public function eliminar()
+  // ── IMPLEMENTACIÓN DE PASOS ABSTRACTOS (Template Method) ─────
+  // El método eliminar() se HEREDA de ControladorBase.
+  // Aquí solo se implementan los pasos concretos.
+
+  protected function eliminarDelModelo(int $id): void
   {
-    $id = (int) $_GET['id'];
     $this->modelo->eliminarLaboratorio($id);
-    $laboratorios = $this->modelo->obtenerLaboratorios();
-    $this->vista->actualizar($laboratorios);
+  }
+
+  protected function obtenerListaActualizada(): array
+  {
+    return $this->modelo->obtenerLaboratorios();
+  }
+
+  protected function renderizarDespuesEliminar(array $lista): void
+  {
+    $this->vista->actualizar($lista);
   }
 }
+

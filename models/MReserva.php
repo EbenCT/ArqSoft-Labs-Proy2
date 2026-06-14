@@ -1,8 +1,16 @@
 <?php
 
 require_once __DIR__ . '/../config/Conexion.php';
+require_once __DIR__ . '/IReserva.php';
 
-class MReserva
+/**
+ * Clase MReserva — Patrón Proxy
+ * 
+ * Patrón de diseño: PROXY
+ * Rol: Real Subject (Sujeto Real)
+ * Realiza las operaciones reales sobre la base de datos.
+ */
+class MReserva implements IReserva
 {
   private Conexion $conexion;
 

@@ -21,6 +21,9 @@
   <div class="contenedor">
     <h2>Gestión de Reservas</h2>
 
+    <!-- Mensaje de error del Proxy (si la validación falló) -->
+    <?= $mensajeError ?? '' ?>
+
     <!-- Formulario renderizado por VReserva -->
     <?= $formulario ?>
 
